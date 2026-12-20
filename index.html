@@ -291,6 +291,10 @@
       border-color: var(--primary);
       color: var(--primary-text);
     }
+    .mini-btn.danger {
+      color: var(--red);
+      border-color: var(--red);
+    }
 
     /* 3D Flashcard Stage */
     .stage {
@@ -757,6 +761,7 @@
     <div class="toolbar">
       <span class="counter" id="card-counter">1 / 30</span>
       <div class="toolbar-btns">
+        <button class="mini-btn danger" id="delete-card-btn" title="Eliminar esta tarjeta">🗑 Eliminar</button>
         <button class="mini-btn" id="shuffle-btn">🔀 Mezclar</button>
         <button class="mini-btn" id="marked-btn">⭐ Difíciles</button>
       </div>
@@ -1164,6 +1169,16 @@
       }
     }
 
+    function deleteCurrentCard() {
+      const card = deck[currentIndex];
+      if (!card || !confirm(`¿Eliminar permanentemente "${card.front}"?`)) return;
+      cards = cards.filter(item => item.id !== card.id);
+      delete ratings[card.id];
+      saveState();
+      rebuildDeck(false);
+      showToast('Tarjeta eliminada');
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1178,6 +1193,7 @@
     document.getElementById('btn-prev').addEventListener('click', prevCard);
     document.getElementById('btn-got').addEventListener('click', () => rateCurrent('got'));
     document.getElementById('btn-need').addEventListener('click', () => rateCurrent('need'));
+    document.getElementById('delete-card-btn').addEventListener('click', deleteCurrentCard);
 
     document.getElementById('es-toggle').addEventListener('click', () => {
       prefs.showEs = !prefs.showEs;
