@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>English Flashcards</title>
+
+  <!-- PWA & iOS Standalone Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4f46e5" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="ios-status-meta" />
+  <meta name="apple-mobile-web-app-title" content="Flashcards" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --primary-text: #4338ca;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --green-text: #047857;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --amber-text: #b45309;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --es-bg: #eef2ff;
+      --es-border: #c7d2fe;
+      --es-text: #312e81;
+      --shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.12);
+      --radius: 22px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --primary-text: #a5b4fc;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --green-text: #6ee7b7;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-text: #fcd34d;
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --es-bg: rgba(99, 102, 241, 0.14);
+      --es-border: rgba(129, 140, 248, 0.35);
+      --es-text: #e0e7ff;
+      --shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+      overscroll-behavior-y: none;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    .icon-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .icon-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-pills {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-green { color: var(--green-text); }
+    .stat-amber { color: var(--amber-text); }
+
+    .progress-track {
+      height: 7px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-green {
+      background: var(--green);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .bar-amber {
+      background: var(--amber);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    /* Filter Chips */
+    .filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .chip.marked-chip.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    /* Utility Row */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    /* 3D Flashcard Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      min-height: 360px;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .card-3d {
+      width: 100%;
+      min-height: 360px;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card-3d.flipped {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-height: 360px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .face-back {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+    }
+    .status-tag.got { background: var(--green-soft); color: var(--green-text); }
+    .status-tag.need { background: var(--amber-soft); color: var(--amber-text); }
+
+    .speak-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .speak-btn:active { transform: scale(0.9); }
+    .speak-btn.speaking {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .front-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 8px;
+      gap: 10px;
+    }
+
+    .front-prompt {
+      font-size: clamp(22px, 5.5vw, 28px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .front-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tap-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Back Face Content */
+    .back-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 11px;
+      padding: 12px 0;
+    }
+
+    .block {
+      border-radius: 14px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .block-es {
+      background: var(--es-bg);
+      border-color: var(--es-border);
+    }
+
+    .block-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .block-es .block-label { color: var(--primary-text); }
+
+    .block-es-text {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--es-text);
+      line-height: 1.35;
+    }
+
+    .block-en-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .example-en {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .example-es {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .mini-speak {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    body.hide-es .es-only {
+      display: none !important;
+    }
+
+    /* Rating & Navigation */
+    .rating-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .rate-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 13px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .rate-btn:active { transform: scale(0.97); }
+    .rate-btn.need { border-color: var(--amber); background: var(--amber-soft); color: var(--amber-text); }
+    .rate-btn.got { border-color: var(--green); background: var(--green-soft); color: var(--green-text); }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .nav-btn:active { transform: scale(0.96); }
+    .nav-btn.flip-main {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Empty State */
+    .empty-state {
+      width: 100%;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-state p { color: var(--text-muted); font-size: 14px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h2 { font-size: 17px; font-weight: 800; }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 10px; }
+    .tab-panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .field textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+    .btn-full {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      width: 100%;
+      border: 1px solid var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .helper-box {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-dot">Aa</div>
+        <div>
+          <h1>Flashcards</h1>
+          <span id="offline-label">Listo para estudiar</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn active" id="es-toggle" title="Mostrar/Ocultar Español">ES: ON</button>
+        <button class="icon-btn" id="theme-toggle" title="Cambiar tema">🌙</button>
+        <button class="icon-btn primary" id="open-modal">+ Tarjetas</button>
+      </div>
+    </header>
+
+    <!-- Progress -->
+    <section class="progress-wrap">
+      <div class="progress-stats">
+        <span id="progress-total">0 / 30 dominadas</span>
+        <div class="stat-pills">
+          <span class="stat-green" id="count-got">✓ 0</span>
+          <span class="stat-amber" id="count-need">↻ 0</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="bar-green" id="bar-got" style="width:0%"></div>
+        <div class="bar-amber" id="bar-need" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- Category Filters -->
+    <nav class="filters" id="filter-bar"></nav>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <span class="counter" id="card-counter">1 / 30</span>
+      <div class="toolbar-btns">
+        <button class="mini-btn" id="shuffle-btn">🔀 Mezclar</button>
+        <button class="mini-btn" id="marked-btn">⭐ Difíciles</button>
+      </div>
+    </div>
+
+    <!-- Flashcard Stage -->
+    <main class="stage" id="stage"></main>
+
+    <!-- Rating Buttons -->
+    <div class="rating-row" id="rating-row">
+      <button class="rate-btn need" id="btn-need">↻ Practicar más</button>
+      <button class="rate-btn got" id="btn-got">✓ Ya me la sé</button>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-row" id="nav-row">
+      <button class="nav-btn" id="btn-prev">← Anterior</button>
+      <button class="nav-btn flip-main" id="btn-flip">Voltear</button>
+      <button class="nav-btn" id="btn-next">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Manage Cards Modal -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>Administrar tarjetas</h2>
+        <button class="icon-btn" id="close-modal">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="add">Nueva</button>
+        <button class="tab-btn" data-tab="import">Importar JSON</button>
+        <button class="tab-btn" data-tab="backup">Respaldo</button>
+      </div>
+
+      <!-- Tab: Add Single Card -->
+      <form class="tab-panel active" id="tab-add">
+        <div class="field">
+          <label>Frente (Palabra, frase o error a corregir)</label>
+          <input type="text" id="in-front" placeholder="Ej. Break a leg" required />
+        </div>
+        <div class="field">
+          <label>Categoría / Mazo</label>
+          <input type="text" id="in-category" placeholder="Ej. Vocabulary, Idioms, Verb Tenses..." value="Vocabulary" required />
+        </div>
+        <div class="field">
+          <label>Etiqueta (opcional)</label>
+          <input type="text" id="in-tag" placeholder="Ej. idiom, phrasal verb, B2 tense" />
+        </div>
+        <div class="field">
+          <label>Traducción natural al español</label>
+          <input type="text" id="in-es" placeholder="Ej. ¡Mucha suerte!" required />
+        </div>
+        <div class="field">
+          <label>Explicación o fórmula en inglés</label>
+          <input type="text" id="in-en" placeholder="Ej. Used to wish someone good luck before a performance." />
+        </div>
+        <div class="field">
+          <label>Ejemplo en inglés</label>
+          <input type="text" id="in-ex-en" placeholder="Ej. Break a leg on your presentation today!" />
+        </div>
+        <div class="field">
+          <label>Traducción del ejemplo (opcional)</label>
+          <input type="text" id="in-ex-es" placeholder="Ej. ¡Mucha suerte en tu presentación hoy!" />
+        </div>
+        <button type="submit" class="btn-full">Guardar tarjeta</button>
+      </form>
+
+      <!-- Tab: Quick JSON Import -->
+      <div class="tab-panel" id="tab-import">
+        <div class="helper-box">
+          Pega aquí el bloque JSON que te dé Gemini al final de tus futuras prácticas para agregar muchas tarjetas de golpe.
+        </div>
+        <div class="field">
+          <label>Pega tu JSON aquí</label>
+          <textarea id="in-json" placeholder='[{"category":"Idioms","tag":"idiom","front":"Once in a blue moon","es":"Muy rara vez / de vez en cuando","en":"Very rarely.","exampleEn":"I only eat fast food once in a blue moon.","exampleEs":"Solo como comida rápida muy rara vez."}]'></textarea>
+        </div>
+        <button class="btn-full" id="btn-do-import">Importar tarjetas</button>
+      </div>
+
+      <!-- Tab: Backup & Reset -->
+      <div class="tab-panel" id="tab-backup">
+        <div class="helper-box">
+          Tus tarjetas y tu progreso se guardan automáticamente en este dispositivo (sin necesidad de internet). Aquí puedes descargar un respaldo o reiniciar tu progreso.
+        </div>
+        <button class="btn-secondary" id="btn-export">⬇ Descargar respaldo (.json)</button>
+        <button class="btn-secondary" id="btn-reset-progress">↻ Reiniciar progreso (mantener tarjetas)</button>
+        <button class="btn-danger" id="btn-reset-all">🗑 Restaurar las 30 tarjetas originales</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_CARDS = [
+      // Vocabulary (10)
+      { id: 'v1', category: 'Vocabulary', tag: 'phrasal verb', front: 'Set off', speakText: 'Set off', es: 'Emprender un viaje / ponerse en marcha / salir', en: 'To begin a journey.', exampleEn: 'Maya set off early in the morning to catch the express train.', exampleEs: 'Maya salió temprano en la mañana para tomar el tren expreso.' },
+      { id: 'v2', category: 'Vocabulary', tag: 'noun', front: 'Itinerary', speakText: 'Itinerary', es: 'Itinerario / plan de viaje', en: 'A planned route or schedule for a trip.', exampleEn: 'She had carefully planned her entire itinerary weeks in advance.', exampleEs: 'Ella había planeado cuidadosamente todo su itinerario con semanas de anticipación.' },
+      { id: 'v3', category: 'Vocabulary', tag: 'phrasal verb', front: 'Stumble upon', speakText: 'Stumble upon', es: 'Toparse con / descubrir por casualidad', en: 'To discover something or someone by accident or chance.', exampleEn: 'She stumbled upon a quiet cobblestone square.', exampleEs: 'Ella se topó por casualidad con una plaza tranquila de adoquines.' },
+      { id: 'v4', category: 'Vocabulary', tag: 'adjective', front: 'Bustling', speakText: 'Bustling', es: 'Bullente / lleno de vida y movimiento', en: 'Full of lively, energetic activity and people.', exampleEn: 'The square had a bustling open-air book market.', exampleEs: 'La plaza tenía un mercado de libros al aire libre lleno de movimiento.' },
+      { id: 'v5', category: 'Vocabulary', tag: 'idiom', front: 'Blessing in disguise', speakText: 'Blessing in disguise', es: 'No hay mal que por bien no venga / una bendición disfrazada', en: 'Something that seems bad or unlucky at first, but turns out good later.', exampleEn: 'Missing the train turned out to be a blessing in disguise.', exampleEs: 'Perder el tren resultó ser una bendición disfrazada.' },
+      { id: 'v6', category: 'Vocabulary', tag: 'adjective', front: 'Burned out', speakText: 'Burned out', es: 'Agotado mentalmente / fundido por estrés laboral', en: 'Completely exhausted from overwork or prolonged stress.', exampleEn: 'He worked long hours and often felt burned out.', exampleEs: 'Él trabajaba largas jornadas y a menudo se sentía agotado.' },
+      { id: 'v7', category: 'Vocabulary', tag: 'phrase', front: 'From scratch', speakText: 'From scratch', es: 'Desde cero (con ingredientes básicos)', en: 'From the very beginning, using basic ingredients or materials.', exampleEn: 'He decided to bake sourdough bread from scratch.', exampleEs: 'Decidió hornear pan de masa madre desde cero.' },
+      { id: 'v8', category: 'Vocabulary', tag: 'phrase', front: "Clear one's mind", speakText: 'Clear my mind', es: 'Despejar la mente', en: 'To stop thinking about stress, worries, or problems.', exampleEn: 'Working out at home helps me clear my mind after work.', exampleEs: 'Hacer ejercicio en casa me ayuda a despejar la mente después del trabajo.' },
+      { id: 'v9', category: 'Vocabulary', tag: 'verb', front: 'Knead', speakText: 'Knead', es: 'Amasar', en: 'To press and fold dough with your hands.', exampleEn: 'The slow process of kneading the dough calmed him down.', exampleEs: 'El proceso lento de amasar la masa lo calmó.' },
+      { id: 'v10', category: 'Vocabulary', tag: 'idiom', front: "Wouldn't trade X for anything", speakText: "I wouldn't trade it for anything", es: 'No lo cambiaría por nada del mundo', en: 'To value something so much that you would never give it up.', exampleEn: "He says he wouldn't trade his new routine for anything.", exampleEs: 'Dice que no cambiaría su nueva rutina por nada del mundo.' },
+
+      // Verb Tenses (8)
+      { id: 't1', category: 'Verb Tenses', tag: 'Past Simple', front: 'Past Simple', sub: 'Acción terminada en el pasado', speakText: 'I worked late, and I did not go out.', es: 'Pasado simple (acción terminada en un tiempo específico del pasado)', en: 'Formula: Verb + -ed (or irregular) | didn\'t + base verb | was / were', exampleEn: "Yesterday I worked late, so I didn't go to the gym.", exampleEs: 'Ayer trabajé hasta tarde, así que no fui al gimnasio.' },
+      { id: 't2', category: 'Verb Tenses', tag: 'Present Perfect', front: 'Present Perfect', sub: 'Pasado conectado al presente / resultado', speakText: 'I have worked here for three years.', es: 'Presente perfecto ("he trabajado") — conecta el pasado con el ahora o enfoca el resultado', en: 'Formula: have / has + past participle', exampleEn: "I have worked at this company for three years.", exampleEs: 'He trabajado en esta empresa durante tres años.' },
+      { id: 't3', category: 'Verb Tenses', tag: 'Present Perfect Continuous', front: 'Present Perfect Continuous', sub: 'Duración continua hasta ahora', speakText: 'I have been studying English for two hours.', es: 'Presente perfecto continuo ("he estado estudiando" / "llevo 2 horas...") — enfoca la duración', en: 'Formula: have / has + been + verb-ing', exampleEn: 'I have been studying English for two hours.', exampleEs: 'Llevo dos horas estudiando inglés.' },
+      { id: 't4', category: 'Verb Tenses', tag: 'Past Continuous', front: 'Past Continuous', sub: 'Acción en progreso interrumpida', speakText: 'We were walking through the park when it started raining.', es: 'Pasado continuo ("estaba haciendo") — escena de fondo cuando otra acción la interrumpe', en: 'Formula: was / were + verb-ing', exampleEn: 'We were walking through the park when it started raining.', exampleEs: 'Estábamos caminando por el parque cuando empezó a llover.' },
+      { id: 't5', category: 'Verb Tenses', tag: 'Past Perfect', front: 'Past Perfect', sub: 'El pasado antes del pasado', speakText: 'When I arrived, my boss had already started talking.', es: 'Pasado perfecto ("había empezado") — ocurrió antes que otro evento pasado', en: 'Formula: had + past participle', exampleEn: 'When I arrived at the meeting, my boss had already started talking.', exampleEs: 'Cuando llegué a la reunión, mi jefe ya había empezado a hablar.' },
+      { id: 't6', category: 'Verb Tenses', tag: 'Past Perfect Continuous', front: 'Past Perfect Continuous', sub: 'Duración previa a un momento pasado', speakText: 'I was exhausted because I had been working all day.', es: 'Pasado perfecto continuo ("había estado trabajando") — muestra la causa o duración previa', en: 'Formula: had + been + verb-ing', exampleEn: 'I was exhausted because I had been working all day.', exampleEs: 'Estaba exhausta porque había estado trabajando todo el día.' },
+      { id: 't7', category: 'Verb Tenses', tag: 'Future Continuous', front: 'Future Continuous', sub: 'En progreso en un momento futuro', speakText: 'This time tomorrow, I will be resting at home.', es: 'Futuro continuo ("estaré descansando") — acción en progreso en un punto del futuro', en: 'Formula: will be + verb-ing', exampleEn: 'This time tomorrow, I will be resting at home.', exampleEs: 'Mañana a esta hora, estaré descansando en casa.' },
+      { id: 't8', category: 'Verb Tenses', tag: 'Future Perfect', front: 'Future Perfect', sub: 'Terminado antes de una fecha límite', speakText: 'By Friday, I will have finished all my work.', es: 'Futuro perfecto ("ya habré terminado") — mirando atrás desde una fecha límite futura', en: 'Formula: will have + past participle', exampleEn: 'By Friday, I will have finished all my work.', exampleEs: 'Para el viernes, ya habré terminado todo mi trabajo.' },
+
+      // Personal Fix-Its (12)
+      { id: 'f1', category: 'Fix-Its', tag: 'Preposition', front: '"durante" tres años / dos horas', sub: 'Evita usar "during" con cantidades de tiempo', speakText: 'for three years. for two hours.', es: 'Usa "for" + duración (NO "during")', en: 'Use "for" with a length of time (for 3 years, for 2 hours). Use "during" + a noun (during the meeting).', exampleEn: 'I have worked here for three years.', exampleEs: 'He trabajado aquí durante tres años.' },
+      { id: 'f2', category: 'Fix-Its', tag: 'Preposition', front: '"para" el viernes (fecha límite)', sub: 'Evita usar "to Friday"', speakText: 'By Friday', es: 'Usa "By" para fechas límite (NO "to")', en: 'Always use "by" for deadlines (by Friday, by 6 PM).', exampleEn: 'By Friday, I will have finished all my work.', exampleEs: 'Para el viernes, ya habré terminado todo mi trabajo.' },
+      { id: 'f3', category: 'Fix-Its', tag: 'Preposition', front: '"en casa"', sub: 'Evita usar "in home"', speakText: 'at home', es: 'Siempre se dice "at home" (NO "in home")', en: 'Fixed phrase: "at home" (stay at home, work out at home, rest at home).', exampleEn: 'This time tomorrow, I will be resting at home.', exampleEs: 'Mañana a esta hora estaré descansando en casa.' },
+      { id: 'f4', category: 'Fix-Its', tag: 'Preposition', front: '"desconectar del trabajo"', sub: 'Evita "disconnect to the work"', speakText: 'disconnect from work', es: 'Usa "disconnect from work" (sin "the")', en: 'The verb "disconnect" always pairs with "from". Drop "the" before general "work".', exampleEn: 'Exercise helps me disconnect from work.', exampleEs: 'El ejercicio me ayuda a desconectar del trabajo.' },
+      { id: 'f5', category: 'Fix-Its', tag: 'Preposition', front: '"difícil para mí"', sub: 'Evita "hard to me"', speakText: 'It is hard for me', es: 'Usa "hard for me" y no olvides el sujeto "It"', en: 'Say "It is hard for me" (never drop "it", and use "for", not "to").', exampleEn: 'It is hard for me to use perfect tenses while speaking.', exampleEs: 'Es difícil para mí usar tiempos perfectos al hablar.' },
+      { id: 'f6', category: 'Fix-Its', tag: 'Phrase', front: '"mañana a esta hora"', sub: 'Evita "tomorrow in this time"', speakText: 'This time tomorrow', es: 'Expresión fija: "This time tomorrow"', en: 'Natural English phrase: "This time tomorrow" (or "At this time tomorrow").', exampleEn: 'This time tomorrow, I will be relaxing at home.', exampleEs: 'Mañana a esta hora estaré relajándome en casa.' },
+      { id: 'f7', category: 'Fix-Its', tag: 'Vocabulary', front: '"sonó mi teléfono"', sub: 'Evita "my phone sounded"', speakText: 'my phone rang', es: 'Los teléfonos "ring / rang" (NO "sounded")', en: 'A phone rings (past: rang). "Sound" is used for how something seems (That sounds great).', exampleEn: 'I was making coffee when my phone rang.', exampleEs: 'Estaba haciendo café cuando sonó mi teléfono.' },
+      { id: 'f8', category: 'Fix-Its', tag: 'Grammar Fix', front: 'Fix: "I have been worked here..."', sub: 'No mezcles "been" con "-ed" en voz activa', speakText: 'I have worked here, or I have been working here.', es: 'Elige "have worked" (resultado) O "have been working" (duración)', en: 'Never combine "been" + "-ed" for active actions. Use "have worked" OR "have been working".', exampleEn: 'I have been working here for three years.', exampleEs: 'He estado trabajando aquí durante tres años.' },
+      { id: 'f9', category: 'Fix-Its', tag: 'Grammar Fix', front: 'Fix: "The hobby that help me..."', sub: '3ª persona singular en presente', speakText: 'The hobby that helps me', es: 'Agrega "-s" al verbo cuando el sujeto es singular (he / she / it / the hobby)', en: 'Singular subjects in Present Simple always take -s on the verb.', exampleEn: 'The hobby that helps me the most is working out.', exampleEs: 'El pasatiempo que más me ayuda es hacer ejercicio.' },
+      { id: 'f10', category: 'Fix-Its', tag: 'Adverb (-ly)', front: 'Fix: "phrases don\'t come out easy"', sub: 'Cómo ocurre una acción = adverbio', speakText: "phrases don't come out easily", es: 'Usa adverbio con "-ly" ("easily") para describir cómo sucede un verbo', en: 'Use "-ly" adverbs (easily, quickly, naturally) to describe how an action happens.', exampleEn: "When I'm nervous, English phrases don't come out easily.", exampleEs: 'Cuando estoy nerviosa, las frases en inglés no salen fácilmente.' },
+      { id: 'f11', category: 'Fix-Its', tag: 'Natural Phrasing', front: 'Fix: "do exercise / doing lifting with dhumbells"', sub: 'Expresiones naturales de gym', speakText: 'working out, lifting weights with dumbbells', es: 'working out (hacer ejercicio) / lifting weights (levantar pesas) / dumbbells (mancuernas)', en: 'Use "working out" or "exercising", "lifting weights", and check the spelling of "dumbbells".', exampleEn: 'I like working out at home and lifting weights with dumbbells.', exampleEs: 'Me gusta entrenar en casa y levantar pesas con mancuernas.' },
+      { id: 'f12', category: 'Fix-Its', tag: 'Vocabulary', front: 'Fix: "time verbals"', sub: 'Traducción directa de "tiempos verbales"', speakText: 'verb tenses', es: 'Tiempos verbales = "verb tenses"', en: 'In English, grammatical time forms are called "verb tenses" (not "time verbals").', exampleEn: 'I want to practice B2 and C1 verb tenses.', exampleEs: 'Quiero practicar tiempos verbales de nivel B2 y C1.' }
+    ];
+
+    // Storage Keys
+    const KEY_CARDS = 'ef_pwa_cards_v1';
+    const KEY_RATINGS = 'ef_pwa_ratings_v1';
+    const KEY_PREFS = 'ef_pwa_prefs_v1';
+
+    // State
+    let cards = loadJSON(KEY_CARDS, DEFAULT_CARDS);
+    let ratings = loadJSON(KEY_RATINGS, {});
+    let prefs = loadJSON(KEY_PREFS, { dark: false, showEs: true });
+
+    let activeCategory = 'All';
+    let onlyMarked = false;
+    let isShuffled = false;
+    let deck = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(KEY_CARDS, JSON.stringify(cards));
+      localStorage.setItem(KEY_RATINGS, JSON.stringify(ratings));
+      localStorage.setItem(KEY_PREFS, JSON.stringify(prefs));
+    }
+
+    // Apply initial theme & ES preference
+    function applyPrefs() {
+      document.documentElement.setAttribute('data-theme', prefs.dark ? 'dark' : 'light');
+      document.getElementById('theme-toggle').textContent = prefs.dark ? '☀️' : '🌙';
+      document.getElementById('theme-color-meta').setAttribute('content', prefs.dark ? '#0b1120' : '#4f46e5');
+      document.getElementById('ios-status-meta').setAttribute('content', prefs.dark ? 'black-translucent' : 'default');
+
+      document.body.classList.toggle('hide-es', !prefs.showEs);
+      const esBtn = document.getElementById('es-toggle');
+      esBtn.textContent = prefs.showEs ? 'ES: ON' : 'ES: OFF';
+      esBtn.classList.toggle('active', prefs.showEs);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Speech Synthesis (iOS & Desktop)
+    function speakEnglish(text, btnEl) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Audio no disponible en este navegador');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.94;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang === 'en-US' && /samantha|alex|google|siri|allison/i.test(v.name))
+        || voices.find(v => v.lang.startsWith('en-US'))
+        || voices.find(v => v.lang.startsWith('en'));
+      if (enVoice) utter.voice = enVoice;
+
+      if (btnEl) {
+        btnEl.classList.add('speaking');
+        utter.onend = () => btnEl.classList.remove('speaking');
+        utter.onerror = () => btnEl.classList.remove('speaking');
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Build Deck & Filters
+    function renderFilters() {
+      const bar = document.getElementById('filter-bar');
+      const cats = ['All', ...new Set(cards.map(c => c.category))];
+      if (!cats.includes(activeCategory)) activeCategory = 'All';
+
+      bar.innerHTML = cats.map(cat => {
+        const count = cat === 'All' ? cards.length : cards.filter(c => c.category === cat).length;
+        const label = cat === 'All' ? `Todas (${count})` : `${cat} (${count})`;
+        return `<button class="chip ${activeCategory === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(label)}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          rebuildDeck(true);
+        });
+      });
+    }
+
+    function rebuildDeck(resetIndex = false) {
+      let filtered = cards.filter(c => activeCategory === 'All' || c.category === activeCategory);
+      if (onlyMarked) {
+        filtered = filtered.filter(c => ratings[c.id] === 'need');
+      }
+      if (isShuffled) {
+        filtered = [...filtered].sort(() => Math.random() - 0.5);
+      }
+      deck = filtered;
+      if (resetIndex || currentIndex >= deck.length) currentIndex = 0;
+      isFlipped = false;
+      renderFilters();
+      renderProgress();
+      renderCard();
+    }
+
+    function renderProgress() {
+      const total = cards.length;
+      const gotCount = cards.filter(c => ratings[c.id] === 'got').length;
+      const needCount = cards.filter(c => ratings[c.id] === 'need').length;
+
+      document.getElementById('progress-total').textContent = `${gotCount} / ${total} dominadas`;
+      document.getElementById('count-got').textContent = `✓ ${gotCount}`;
+      document.getElementById('count-need').textContent = `↻ ${needCount}`;
+      document.getElementById('bar-got').style.width = total ? `${(gotCount / total) * 100}%` : '0%';
+      document.getElementById('bar-need').style.width = total ? `${(needCount / total) * 100}%` : '0%';
+    }
+
+    function renderCard() {
+      const stage = document.getElementById('stage');
+      const counter = document.getElementById('card-counter');
+      const ratingRow = document.getElementById('rating-row');
+      const navRow = document.getElementById('nav-row');
+
+      document.getElementById('shuffle-btn').classList.toggle('active', isShuffled);
+      document.getElementById('marked-btn').classList.toggle('active', onlyMarked);
+
+      if (deck.length === 0) {
+        counter.textContent = '0 / 0';
+        ratingRow.style.opacity = '0.4';
+        ratingRow.style.pointerEvents = 'none';
+        navRow.style.opacity = '0.4';
+        navRow.style.pointerEvents = 'none';
+        stage.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:32px">🎉</div>
+            <strong>${onlyMarked ? 'No tienes tarjetas marcadas como difíciles' : 'No hay tarjetas en esta categoría'}</strong>
+            <p>${onlyMarked ? 'Marca alguna tarjeta con "Practicar más" para repasarla aquí.' : 'Agrega nuevas tarjetas con el botón "+ Tarjetas".'}</p>
+            ${onlyMarked ? '<button class="mini-btn active" id="clear-marked">Ver todas las tarjetas</button>' : ''}
+          </div>
+        `;
+        const clr = document.getElementById('clear-marked');
+        if (clr) clr.addEventListener('click', () => { onlyMarked = false; rebuildDeck(true); });
+        return;
+      }
+
+      ratingRow.style.opacity = '1';
+      ratingRow.style.pointerEvents = 'auto';
+      navRow.style.opacity = '1';
+      navRow.style.pointerEvents = 'auto';
+
+      const card = deck[currentIndex];
+      const status = ratings[card.id];
+      const statusHtml = status === 'got'
+        ? '<span class="status-tag got">✓ Dominada</span>'
+        : status === 'need'
+        ? '<span class="status-tag need">↻ Practicar</span>'
+        : '';
+
+      const speakFront = card.speakText || card.front;
+      counter.textContent = `${currentIndex + 1} / ${deck.length}`;
+
+      stage.innerHTML = `
+        <div class="card-3d ${isFlipped ? 'flipped' : ''}" id="card-3d">
+          <!-- FRONT -->
+          <div class="face face-front">
+            <div class="card-top">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="badge">${escapeHtml(card.tag || card.category)}</span>
+                ${statusHtml}
+              </div>
+              <button class="speak-btn" id="speak-front" title="Escuchar pronunciación">🔊</button>
+            </div>
+            <div class="front-body">
+              <div class="front-prompt">${escapeHtml(card.front)}</div>
+              ${card.sub ? `<div class="front-sub">${escapeHtml(card.sub)}</div>` : ''}
+            </div>
+            <div class="tap-hint">Toca la tarjeta para ver la respuesta</div>
+          </div>
+
+          <!-- BACK -->
+          <div class="face face-back">
+            <div class="card-top">
+              <span class="badge">${escapeHtml(card.category)}</span>
+              <button class="speak-btn" id="speak-back" title="Escuchar pronunciación">🔊</button>
+            </div>
+            <div class="back-body">
+              <div class="block block-es es-only">
+                <div class="block-label">Traducción al español</div>
+                <div class="block-es-text">${escapeHtml(card.es)}</div>
+              </div>
+              ${card.en ? `
+              <div class="block">
+                <div class="block-label">English Explanation / Formula</div>
+                <div class="block-en-text">${escapeHtml(card.en)}</div>
+              </div>` : ''}
+              ${card.exampleEn ? `
+              <div class="block">
+                <div class="block-label">
+                  <span>Example</span>
+                  <button class="mini-speak" id="speak-ex" title="Escuchar ejemplo">🔊</button>
+                </div>
+                <div class="example-en">${escapeHtml(card.exampleEn)}</div>
+                ${card.exampleEs ? `<div class="example-es es-only">${escapeHtml(card.exampleEs)}</div>` : ''}
+              </div>` : ''}
+            </div>
+            <div class="tap-hint">Desliza ← o → para cambiar de tarjeta</div>
+          </div>
+        </div>
+      `;
+
+      const cardEl = document.getElementById('card-3d');
+      cardEl.addEventListener('click', () => flipCard());
+
+      document.getElementById('speak-front').addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakEnglish(speakFront, e.currentTarget);
+      });
+      document.getElementById('speak-back').addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakEnglish(speakFront, e.currentTarget);
+      });
+      const speakExBtn = document.getElementById('speak-ex');
+      if (speakExBtn) {
+        speakExBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakEnglish(card.exampleEn, e.currentTarget);
+        });
+      }
+    }
+
+    function flipCard() {
+      if (!deck.length) return;
+      isFlipped = !isFlipped;
+      const el = document.getElementById('card-3d');
+      if (el) el.classList.toggle('flipped', isFlipped);
+    }
+
+    function nextCard() {
+      if (!deck.length) return;
+      currentIndex = (currentIndex + 1) % deck.length;
+      isFlipped = false;
+      renderCard();
+    }
+
+    function prevCard() {
+      if (!deck.length) return;
+      currentIndex = (currentIndex - 1 + deck.length) % deck.length;
+      isFlipped = false;
+      renderCard();
+    }
+
+    function rateCurrent(status) {
+      if (!deck.length) return;
+      const card = deck[currentIndex];
+      ratings[card.id] = status;
+      saveState();
+      renderProgress();
+      showToast(status === 'got' ? '✓ Marcada como dominada' : '↻ Guardada para practicar');
+      if (onlyMarked && status === 'got') {
+        rebuildDeck(false);
+      } else {
+        nextCard();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Event Listeners
+    document.getElementById('btn-flip').addEventListener('click', flipCard);
+    document.getElementById('btn-next').addEventListener('click', nextCard);
+    document.getElementById('btn-prev').addEventListener('click', prevCard);
+    document.getElementById('btn-got').addEventListener('click', () => rateCurrent('got'));
+    document.getElementById('btn-need').addEventListener('click', () => rateCurrent('need'));
+
+    document.getElementById('es-toggle').addEventListener('click', () => {
+      prefs.showEs = !prefs.showEs;
+      saveState();
+      applyPrefs();
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      prefs.dark = !prefs.dark;
+      saveState();
+      applyPrefs();
+    });
+
+    document.getElementById('shuffle-btn').addEventListener('click', () => {
+      isShuffled = !isShuffled;
+      rebuildDeck(true);
+      showToast(isShuffled ? '🔀 Orden mezclado' : 'Orden original');
+    });
+
+    document.getElementById('marked-btn').addEventListener('click', () => {
+      onlyMarked = !onlyMarked;
+      rebuildDeck(true);
+    });
+
+    // Touch Swipe on Stage
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stageEl = document.getElementById('stage');
+    stageEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    stageEl.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('modal-backdrop').classList.contains('open')) return;
+      if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); flipCard(); }
+      else if (e.code === 'ArrowRight') nextCard();
+      else if (e.code === 'ArrowLeft') prevCard();
+      else if (e.key === '1') rateCurrent('need');
+      else if (e.key === '2') rateCurrent('got');
+    });
+
+    // Modal Logic
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    document.getElementById('open-modal').addEventListener('click', () => modalBackdrop.classList.add('open'));
+    document.getElementById('close-modal').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Add single card
+    document.getElementById('tab-add').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newCard = {
+        id: 'c_' + Date.now(),
+        category: document.getElementById('in-category').value.trim() || 'Custom',
+        tag: document.getElementById('in-tag').value.trim(),
+        front: document.getElementById('in-front').value.trim(),
+        speakText: document.getElementById('in-front').value.trim(),
+        es: document.getElementById('in-es').value.trim(),
+        en: document.getElementById('in-en').value.trim(),
+        exampleEn: document.getElementById('in-ex-en').value.trim(),
+        exampleEs: document.getElementById('in-ex-es').value.trim()
+      };
+      cards.unshift(newCard);
+      saveState();
+      e.target.reset();
+      document.getElementById('in-category').value = newCard.category;
+      modalBackdrop.classList.remove('open');
+      activeCategory = 'All';
+      onlyMarked = false;
+      rebuildDeck(true);
+      showToast('✓ Tarjeta agregada');
+    });
+
+    // Import JSON
+    document.getElementById('btn-do-import').addEventListener('click', () => {
+      const raw = document.getElementById('in-json').value.trim();
+      if (!raw) return showToast('Pega un bloque JSON primero');
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Debe ser una lista [...]');
+        let added = 0;
+        parsed.forEach((item, idx) => {
+          if (item && item.front && item.es) {
+            cards.unshift({
+              id: item.id || ('imp_' + Date.now() + '_' + idx),
+              category: item.category || 'Imported',
+              tag: item.tag || '',
+              front: item.front,
+              sub: item.sub || '',
+              speakText: item.speakText || item.front,
+              es: item.es,
+              en: item.en || '',
+              exampleEn: item.exampleEn || '',
+              exampleEs: item.exampleEs || ''
+            });
+            added++;
+          }
+        });
+        if (!added) throw new Error('No se encontraron tarjetas válidas');
+        saveState();
+        document.getElementById('in-json').value = '';
+        modalBackdrop.classList.remove('open');
+        activeCategory = 'All';
+        onlyMarked = false;
+        rebuildDeck(true);
+        showToast(`✓ ${added} tarjetas importadas`);
+      } catch (err) {
+        showToast('Error en JSON: ' + err.message);
+      }
+    });
+
+    // Export Backup
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mis-flashcards-respaldo.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇ Respaldo descargado');
+    });
+
+    // Reset Progress
+    document.getElementById('btn-reset-progress').addEventListener('click', () => {
+      if (!confirm('¿Reiniciar tu progreso de todas las tarjetas?')) return;
+      ratings = {};
+      saveState();
+      modalBackdrop.classList.remove('open');
+      rebuildDeck(true);
+      showToast('↻ Progreso reiniciado');
+    });
+
+    // Reset All Cards
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      if (!confirm('¿Restaurar las 30 tarjetas originales? Se borrarán las tarjetas personalizadas.')) return;
+      cards = structuredClone(DEFAULT_CARDS);
+      ratings = {};
+      saveState();
+      modalBackdrop.classList.remove('open');
+      activeCategory = 'All';
+      onlyMarked = false;
+      rebuildDeck(true);
+      showToast('Tarjetas originales restauradas');
+    });
+
+    // Register Service Worker for Offline PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => {
+            document.getElementById('offline-label').textContent = 'Offline listo ✓';
+          })
+          .catch(() => {});
+      });
+    }
+
+    // Init
+    applyPrefs();
+    rebuildDeck(true);
+  </script>
+</body>
+</html>
