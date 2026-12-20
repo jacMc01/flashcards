@@ -314,6 +314,17 @@
       border-color: var(--red);
     }
 
+    .delete-btn {
+      align-self: flex-end;
+      font-size: 11px;
+      padding: 4px 9px;
+      gap: 4px;
+      border-radius: 8px;
+      margin-top: -4px;
+      opacity: 0.85;
+    }
+    .delete-btn:active { transform: scale(0.95); }
+
     /* 3D Flashcard Stage */
     .stage {
       flex: 1;
@@ -784,10 +795,10 @@
       </div>
     </div>
 
+    <button class="mini-btn danger delete-btn" id="delete-card-btn" title="Eliminar esta tarjeta">🗑 Eliminar</button>
+
     <!-- Flashcard Stage -->
     <main class="stage" id="stage"></main>
-
-    <button class="mini-btn danger" id="delete-card-btn" title="Eliminar esta tarjeta">🗑 Eliminar tarjeta</button>
 
     <!-- Rating Buttons -->
     <div class="rating-row" id="rating-row">
@@ -1048,6 +1059,7 @@
 
       document.getElementById('shuffle-btn').classList.toggle('active', isShuffled);
       document.getElementById('marked-btn').classList.toggle('active', onlyMarked);
+      document.getElementById('delete-card-btn').style.display = deck.length ? '' : 'none';
 
       if (deck.length === 0) {
         counter.textContent = '0 / 0';
