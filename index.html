@@ -273,6 +273,24 @@
       gap: 6px;
     }
 
+    @media (max-width: 420px) {
+      .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .toolbar-btns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .toolbar-btns .mini-btn {
+        justify-content: center;
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+    }
+
     .mini-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -761,7 +779,6 @@
     <div class="toolbar">
       <span class="counter" id="card-counter">1 / 30</span>
       <div class="toolbar-btns">
-        <button class="mini-btn danger" id="delete-card-btn" title="Eliminar esta tarjeta">🗑 Eliminar</button>
         <button class="mini-btn" id="shuffle-btn">🔀 Mezclar</button>
         <button class="mini-btn" id="marked-btn">⭐ Difíciles</button>
       </div>
@@ -769,6 +786,8 @@
 
     <!-- Flashcard Stage -->
     <main class="stage" id="stage"></main>
+
+    <button class="mini-btn danger" id="delete-card-btn" title="Eliminar esta tarjeta">🗑 Eliminar tarjeta</button>
 
     <!-- Rating Buttons -->
     <div class="rating-row" id="rating-row">
@@ -1362,9 +1381,20 @@
 
     // Register Service Worker for Offline PWA
     if ('serviceWorker' in navigator) {
+      // Si ya había una versión anterior controlando la página, recarga una vez
+      // cuando la nueva versión tome el control (así ves los cambios al instante).
+      const hadController = !!navigator.serviceWorker.controller;
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            reg.update().catch(() => {});
             document.getElementById('offline-label').textContent = 'Offline listo ✓';
           })
           .catch(() => {});
